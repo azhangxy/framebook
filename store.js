@@ -2,11 +2,8 @@
   'use strict';
 
   const REPOSITORY = 'azhangxy/framebook';
-  const BRANCH = 'main';
   const DB_NAME = 'framebook/' + REPOSITORY;
-  const CATALOG = 'data.js';
   const BAD_DATA = '图集格式不正确，请使用本站导出的备份。';
-  const STALE = 'GitHub 上的图集已更新。请先导出本地备份，刷新并恢复线上版本后再编辑。';
   const TAB_CHANGED = '其他标签页已保存更改，请刷新后再试。';
   let database, seed, base, draft, dirty = false, pending = [];
   const revisions = {book: 0, stars: 0};
@@ -42,7 +39,7 @@
     return {src, alt: text(item.alt ?? '', 200, true)};
   }
 
-  // Use the same whitelist for the editor, backups and the published catalog.
+  // Use the same whitelist for the editor, backups and the local catalog.
   function catalog(value) {
     check(Array.isArray(value?.categories) && Array.isArray(value.entries));
     const categoryIds = new Set(), names = new Set(), entryIds = new Set();
@@ -62,7 +59,7 @@
         '每个图集需要 1 至 50 张照片。');
       return {
         id: key, category: item.category, title: text(item.title, 100),
-        description: text(item.description, 5000), photos: item.photos.map(photo),
+        description: text(item.description, 5000, true), photos: item.photos.map(photo),
         createdAt: item.createdAt
       };
     });
@@ -194,122 +191,8 @@
     });
   }
 
-  function github(token) {
-    return async (path, method = 'GET', body, raw = false) => {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 90000);
-      try {
-        const response = await fetch('https://api.github.com/repos/' + REPOSITORY + path, {
-          method, credentials: 'omit', cache: 'no-store', redirect: 'error',
-          referrerPolicy: 'no-referrer', signal: controller.signal,
-          headers: {
-            Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
-            Authorization: 'Bearer ' + token,
-            ...(body && {'Content-Type': 'application/json'})
-          },
-          body: body && JSON.stringify(body)
-        });
-        if (!response.ok) {
-          const limited = response.status === 429 || response.headers.get('x-ratelimit-remaining') === '0';
-          const messages = {
-            401: 'GitHub 令牌无效或已过期，请重新创建令牌。',
-            403: '请检查令牌是否有此仓库的 Contents 读写权限及分支写入权限。',
-            404: '找不到 GitHub 仓库或分支，请检查仓库和令牌权限。',
-            409: STALE,
-            422: method === 'PATCH' ? STALE : 'GitHub 拒绝了此次更改，请检查文件大小和仓库规则。'
-          };
-          throw new Error(limited ? 'GitHub 请求已达上限，请稍后再试。'
-            : (messages[response.status] || 'GitHub 暂时不可用，请稍后再试。'));
-        }
-        return await (raw ? response.text() : response.json());
-      } catch (error) {
-        if (error.name === 'Error') throw error;
-        throw new Error('连接 GitHub 失败，请检查网络和仓库的提交记录后重试。');
-      } finally { clearTimeout(timeout); }
-    };
-  }
-
-  async function imagePath(src) {
-    const format = src.slice(11, src.indexOf(';'));
-    const bytes = Uint8Array.from(atob(src.slice(src.indexOf(',') + 1)), c => c.charCodeAt(0));
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-    const hash = Array.from(digest, b => b.toString(16).padStart(2, '0')).join('');
-    return 'assets/uploads/' + hash + '.' + (format === 'jpeg' ? 'jpg' : format);
-  }
-
-  // Parse data.js as JSON only. Never execute a script retrieved from the API.
-  function readRemote(source) {
-    try {
-      const json = /^\s*window\.FRAME_DATA\s*=\s*(\{[\s\S]*\})\s*;?\s*$/.exec(source);
-      if (json) return JSON.stringify(catalog(JSON.parse(json[1])));
-    } catch { /* Refuse to overwrite an unexpected file. */ }
-    throw new Error('GitHub 上的 data.js 格式已变化，已停止发布。');
-  }
-
-  async function publish(token, progress = () => {}) {
-    check(window.isSecureContext && crypto.subtle, '发布需要 HTTPS 或本机安全环境。');
-    check(typeof token === 'string' && token.trim(), '请输入 GitHub 令牌。');
-    const api = github(token.trim());
-    return enqueue(async () => {
-      check(dirty, '当前没有待发布的修改。');
-      await transaction(null, true);
-      progress('正在检查 GitHub 版本…');
-      const {object: head} = await api('/git/ref/heads/' + BRANCH);
-      const parent = await api('/git/commits/' + head.sha);
-      const root = await api('/git/trees/' + parent.tree.sha + '?recursive=1');
-      check(!root.truncated, '仓库文件过多，无法安全核对照片。');
-      const files = new Map(root.tree.filter(file => file.type === 'blob').map(file => [file.path, file.sha]));
-      check(files.has(CATALOG), '仓库根目录缺少 data.js，无法发布。');
-      const remote = readRemote(await api('/git/blobs/' + files.get(CATALOG), 'GET', undefined, true));
-      const data = catalog(draft), uploads = new Map();
-      for (const entry of data.entries) {
-        for (const picture of entry.photos) {
-          if (picture.src.startsWith('data:')) {
-            const path = await imagePath(picture.src);
-            if (!files.has(path)) uploads.set(path, picture.src.split(',')[1]);
-            picture.src = path;
-          } else {
-            check(files.has(picture.src), 'GitHub 仓库缺少图集中的照片，请先恢复原文件。');
-          }
-        }
-      }
-      const next = JSON.stringify(data);
-      // A previous PATCH might have succeeded despite a dropped connection.
-      check(remote === base || remote === next, STALE);
-      let url = parent.html_url;
-      if (remote !== next || uploads.size) {
-        const tree = [];
-        for (const [path, content] of uploads) {
-          progress('正在上传照片 ' + (tree.length + 1) + ' / ' + uploads.size);
-          const blob = await api('/git/blobs', 'POST', {content, encoding: 'base64'});
-          tree.push({path, type: 'blob', mode: '100644', sha: blob.sha});
-          if (uploads.size > 3) await new Promise(resolve => setTimeout(resolve, 1000));
-        }
-        progress('正在提交图集…');
-        tree.push({path: CATALOG, type: 'blob', mode: '100644',
-          content: 'window.FRAME_DATA = ' + JSON.stringify(data, null, 2) + ';\n'});
-        const updated = await api('/git/trees', 'POST', {base_tree: parent.tree.sha, tree});
-        const commit = await api('/git/commits', 'POST', {
-          message: '更新摄影图集', tree: updated.sha, parents: [head.sha]
-        });
-        // Publish the catalog and all images together. Never force-push.
-        await transaction(null, true);
-        await api('/git/refs/heads/' + BRANCH, 'PATCH', {sha: commit.sha, force: false});
-        url = commit.html_url;
-      }
-      const book = {
-        data: draft, dirty: false, base: next,
-        pending: [...new Set([...pending, seed, base])]
-      };
-      try { await transaction({book}); }
-      catch { throw new Error('GitHub 已发布，但本地记录未更新。请先导出备份再刷新。'); }
-      remember(book);
-      return {data: catalog(draft), url};
-    });
-  }
-
   window.FrameStore = Object.freeze({
-    load, save, saveFavorites, reset, exportBackup, importBackup, publish,
+    load, save, saveFavorites, reset, exportBackup, importBackup,
     get dirty() { return dirty; }
   });
 })();

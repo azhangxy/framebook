@@ -1,0 +1,125 @@
+/* Personal and shared libraries */
+.topbar{gap:clamp(24px,3.2vw,60px)}
+nav{gap:clamp(18px,2vw,34px)}
+nav button{gap:0;white-space:nowrap}
+.tools{gap:14px}
+.tools .search{width:clamp(180px,17vw,310px)}
+#add{gap:0}
+#add svg{margin-right:6px}
+#manage{margin-left:0}
+#account{font-weight:550;white-space:nowrap;font-size:14px;min-width:30px}
+.avatar{color:#314956;background:#e3edf0;height:36px;width:36px;display:inline-grid;place-items:center;border-radius:50%;text-transform:uppercase;flex-shrink:0;overflow:hidden}
+#space-tools,.identity,.friend-row,.menu button,.imports label,.linkbox:not([hidden]),#sync-info:not([hidden]){display:flex;align-items:center;gap:12px}
+#space-tools{margin-left:auto;gap:5px;flex-shrink:0}
+#space-tools .soft{height:36px;padding:0 15px;font-size:14px}
+#space-tools svg{width:17px}
+#sync-info{font-size:13px;color:var(--muted);margin-top:16px}
+#sync-info button{font-size:13px;font-weight:600;color:var(--ink)}
+.owner{display:inline-flex;align-items:center;gap:4px;color:#fff;background:#10101477;backdrop-filter:blur(9px);padding:4px 9px;border-radius:7px;position:absolute;max-width:65%;top:12px;left:12px;font-size:12px;font-weight:450;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.owner svg{width:14px;height:14px}
+img.loading{opacity:.24}
+img.unavailable{font-size:13px;padding:12px;object-fit:contain}
+.cover img.unavailable{color:#666}
+.notes .soft{font-size:13px;height:36px;padding:0 14px}
+.notes .soft svg{width:17px}
+.manager .friend-row{margin-top:10px}
+.friend-row b,.identity b,.imports label span{min-width:0;overflow-wrap:anywhere;font-size:15px}
+.friend-row small,.friend-row b{margin-right:auto}
+.friend-row button{font-size:13px;height:34px;padding:0 9px}
+.identity{margin-top:20px}
+.identity .avatar{width:44px;height:44px;font-size:18px}
+.menu,.imports{margin-top:20px}
+.menu button{width:100%;padding:15px 0;justify-content:flex-start;border-block-end:1px solid var(--line)}
+.menu button svg:last-child{margin-left:auto;color:var(--muted);width:17px}
+#reset{margin-top:20px;font-size:13px}
+.linkbox{margin-top:16px}
+.linkbox input{flex:1;font-size:14px}
+.imports label{padding:7px 0}
+.imports input{width:17px;height:17px;accent-color:#1b1b1d;flex-shrink:0}
+.imports img{width:58px;height:50px;border-radius:8px;object-fit:cover}
+.alternate{margin-top:18px;color:#57575b;width:100%;font-size:13px}
+.panel[aria-busy=true] form button,.panel[aria-busy=true] #close{pointer-events:none;opacity:.55}
+.auth-panel button.solid{height:44px}
+#empty p{line-height:1.75}
+@keyframes turning{to{transform:rotate(360deg)}}
+.spinning svg{animation:turning 1s linear infinite}
+@media(max-width:1200px){
+ .tools{gap:11px}
+ #add .full-label{display:none}
+}
+@media(max-width:1060px){
+ .topbar{gap:22px}
+ nav{gap:18px}
+ .tools{gap:9px}
+ .tools .search{width:160px}
+ .search kbd{display:none}
+ #add{padding-inline:14px}
+}
+@media(max-width:960px){
+ nav button span{display:none}
+ #home{font-size:21px;gap:5px}
+ .tools .search{width:150px}
+ #account.avatar{width:32px;height:32px}
+ #manage{width:33px;height:33px}
+ #add{height:36px;padding-inline:12px}
+ #add svg{width:17px;margin-right:4px}
+}
+@media(max-width:820px){
+ .tools .search{width:100%}
+}
+@media(max-width:700px){
+ .topbar{gap:0}
+ nav{gap:17px}
+ .tools{gap:10px}
+ #home{font-size:21px}
+ #account{font-size:13px}
+ #add{height:34px}
+ .owner{top:8px;left:8px;padding:4px 6px;gap:3px;font-size:11px}
+ .owner svg{width:12px;height:12px}
+ #space-tools .soft{padding:0 12px;font-size:13px}
+ #heading{align-items:center;gap:8px}
+ #heading h2{font-size:21px}
+ #heading>span{font-size:13px}
+ .friend-row{gap:7px}
+ .friend-row button{padding-inline:7px}
+ .tools .search{position:absolute}
+}
+@media(max-width:470px){
+ .topbar{grid-template-columns:1fr auto}
+ .tools{gap:7px}
+ #home{font-size:20px}
+ #home img{width:29px;height:29px}
+ #order{display:none}
+ #sort [data-icon=sort]{display:inline-block}
+ #sort{font-size:12px;gap:2px}
+ #manage{border:0;width:26px}
+ nav{gap:18px}
+ #mobile-search{width:28px}
+ .topbar #add{font-size:13px;padding-inline:11px}
+ .layouts .icon-btn{width:31px}
+}
+@media(max-width:380px){
+ #home{font-size:18px}
+ #home img{width:26px}
+ .tools{gap:5px}
+ nav{gap:13px}
+ #account{min-width:27px}
+ .topbar #add{padding-inline:8px}
+ #manage{width:22px}
+ #sort [data-icon=down]{display:none}
+}
+@media(max-width:345px){
+ #home{font-size:16px;gap:3px}
+ #home img{width:23px;height:23px}
+ nav{gap:10px}
+ #mobile-search{width:24px}
+ .layouts .icon-btn{width:27px}
+ #heading h2{font-size:18px}
+ .tools{gap:4px}
+ #add svg{display:none}
+}
+.notes .title-row{flex-wrap:wrap}
+@media(max-width:460px){
+ .notes .row{gap:5px}
+ .notes .soft{font-size:12px;gap:4px;height:34px;padding-inline:10px}
+}
