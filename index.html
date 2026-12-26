@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="查找人像姿势、风景构图与街拍灵感。把喜欢的拍摄方法、示例照片和拍摄心得整理成自己的参考图集。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Framebook · 摄影灵感库</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./data.js" defer></script>
+  <script src="./store.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <a href="./index.html" id="home" aria-label="Framebook 首页"><img src="./mark.svg" width="36" height="36" alt="">Framebook</a>
+      <nav aria-label="主导航">
+        <button id="library" aria-pressed="true">灵感库</button>
+        <button id="favorites" aria-pressed="false">我的收藏</button>
+      </nav>
+      <div class="tools">
+        <label class="search">
+          <span data-icon="search"></span>
+          <input type="search" placeholder="搜索构图、姿势…" id="search" aria-label="搜索灵感" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <button id="mobile-search" class="icon-btn" aria-label="搜索" data-icon="search"></button>
+        <button class="solid" id="add"><span data-icon="plus"></span>添加灵感</button>
+        <button class="icon-btn" id="manage" title="管理分类、备份与发布" aria-label="管理分类、备份与发布" data-icon="more"></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1 class="sr">摄影灵感库</h1>
+    <section id="spotlight" aria-label="精选灵感" aria-roledescription="轮播图" hidden>
+      <img class="scene" alt="" fetchpriority="high">
+      <div class="feature">
+        <div class="eyebrow"><span data-icon="spark"></span>今日灵感</div>
+        <h2 id="hero-title"></h2>
+        <p id="hero-text"></p>
+        <button class="light" id="view">查看图集 <span data-icon="arrow"></span></button>
+      </div>
+      <div class="carousel">
+        <span id="pages" aria-live="polite"></span>
+        <button class="glass" aria-label="上一组灵感" id="prev" data-icon="left"></button>
+        <button class="glass" aria-label="下一组灵感" id="next" data-icon="right"></button>
+      </div>
+    </section>
+    <div id="heading" hidden><h2></h2><span></span></div>
+    <section aria-label="浏览图集">
+      <div class="toolbar">
+        <div id="filters" role="group" aria-label="按分类筛选"></div>
+        <div class="layouts">
+          <div class="sort">
+            <button id="sort" aria-expanded="false"><span data-icon="sort"></span><span id="order">最新添加</span><span data-icon="down"></span></button>
+            <div id="sort-items" class="dropdown" hidden></div>
+          </div>
+          <span class="separator"></span>
+          <button class="icon-btn" id="grid" title="网格视图" aria-label="网格视图" aria-pressed="true" data-icon="grid"></button>
+          <button class="icon-btn" id="list" title="列表视图" aria-label="列表视图" aria-pressed="false" data-icon="list"></button>
+        </div>
+      </div>
+      <div id="cards"></div>
+      <div id="empty" hidden></div>
+    </section>
+    <noscript>请允许浏览器执行 JavaScript 以浏览图集和添加灵感。</noscript>
+  </main>
+  <footer class="wrap"><span>Framebook <span class="dim">·</span> 摄影灵感库</span><button id="storage">备份与发布</button></footer>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2><p></p>
+    <div class="actions"><button class="soft" id="cancel-confirm" autofocus>取消</button><button class="solid" id="ok-confirm"></button></div>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
